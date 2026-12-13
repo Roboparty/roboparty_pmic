@@ -1,16 +1,25 @@
-# Build output
+# SPDX-License-Identifier: GPL-3.0
+
+# Build output (any directory named build / build-*)
 build/
 build-*/
+build*/
 cmake-build-*/
+out/
+
+# CMake / Ninja state
 .ninja_deps
 .ninja_log
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 compile_commands.json
-Makefile
+CMakeUserPresets.json
+
+# Toolchain objects and images
 *.a
 *.o
+*.obj
 *.d
 *.elf
 *.axf
@@ -18,32 +27,46 @@ Makefile
 *.bin
 *.map
 *.lst
-*.log
 *.su
+*.i
+*.gcno
+*.gcda
+*.gcov
+*.log
 *.bak
 *.tmp
+*.orig
+*.rej
 
-# IDE and generated project state
+# IDE / editor state
+.vscode/
+.idea/
+.cache/
+.clangd/
 *.uvoptx
 *.uvgui.*
 *.uvguix.*
 *.dep
 *.scvd
 *.sdf
+*.swp
+*~
+
+# ESP-IDF generates sdkconfig per checkout/build
+sdkconfig
+sdkconfig.old
 
 # Python cache
 __pycache__/
 *.pyc
 *.pyo
 
-# Local tools, temporary files, and archives
+# Local tools, temporary files and archives
 .work/
-outputs/
 *.7z
 *.zip
 
 # Vendor SDK is kept locally and delivered separately
-thirdparty/GD32F50x_Firmware_Library_V1.0.3/
 thirdparty/GD32F50x_Firmware_Library_V1.0.3/
 !thirdparty/GD32F50x_Firmware_Library_V1.0.3.7z
 

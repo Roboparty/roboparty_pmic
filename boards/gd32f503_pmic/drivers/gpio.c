@@ -1,9 +1,18 @@
 #include "bsp.h"
 #include "gd32f50x_gpio.h"
+#include "gd32f50x_rcu.h"
 
 static uint32_t port_of(bsp_pin_t pin)
 {
-    return BSP_PIN_PORT(pin) == 0U ? GPIOA : GPIOB;
+    switch (BSP_PIN_PORT(pin))
+    {
+    case 0: rcu_periph_clock_enable(RCU_GPIOA); return GPIOA;
+    case 1: rcu_periph_clock_enable(RCU_GPIOB); return GPIOB;
+    case 2: rcu_periph_clock_enable(RCU_GPIOC); return GPIOC;
+    case 3: rcu_periph_clock_enable(RCU_GPIOD); return GPIOD;
+    case 4: rcu_periph_clock_enable(RCU_GPIOE); return GPIOE;
+    default: return GPIOA;
+    }
 }
 
 void bsp_pin_mode(bsp_pin_t pin, uint8_t mode)

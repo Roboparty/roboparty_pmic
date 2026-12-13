@@ -3,7 +3,7 @@
 #include "board.h"
 #include "bsp.h"
 
-volatile uint16_t bsp_adc_values[3];
+volatile uint16_t bsp_adc_values[BSP_ADC_COUNT];
 
 __attribute__((weak)) void bsp_adc_complete(void)
 {
@@ -12,7 +12,7 @@ __attribute__((weak)) void bsp_adc_complete(void)
 void bsp_adc_init(void)
 {
     ADC1->CR1 = ADC_CR1_SCAN;
-    ADC1->SQR1 = (3U - 1U) << 20;
+    ADC1->SQR1 = (BSP_ADC_COUNT - 1U) << 20;
     ADC1->SQR3 = (0U << 0) | (1U << 5) | (2U << 10);
     ADC1->SMPR2 = (6U << 0) | (6U << 3) | (6U << 6);
 
@@ -42,7 +42,7 @@ int bsp_adc_start(void)
     DMA1_Channel1->CCR = 0U;
     DMA1_Channel1->CPAR = (uint32_t)&ADC1->DR;
     DMA1_Channel1->CMAR = (uint32_t)bsp_adc_values;
-    DMA1_Channel1->CNDTR = 3U;
+    DMA1_Channel1->CNDTR = BSP_ADC_COUNT;
     DMA1_Channel1->CCR = DMA_CCR_MINC | DMA_CCR_PSIZE_0 | DMA_CCR_MSIZE_0 |
                          DMA_CCR_TCIE | DMA_CCR_EN;
 

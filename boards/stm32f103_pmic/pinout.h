@@ -3,7 +3,7 @@
 
 #include "bsp.h"
 
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
 #define BOARD_PIN_LED_R         BSP_PIN(0, 4)
 #define BOARD_PIN_LED_G         BSP_PIN(0, 5)
 #define BOARD_PIN_BAT_G         BSP_PIN(0, 6)
@@ -13,7 +13,7 @@
 #define BOARD_PIN_KEY1          BSP_PIN(0, 5)
 #endif
 #define BOARD_PIN_CHARGE_EN     BSP_PIN(1, 3)
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 #define BOARD_PIN_BAT_INST      BSP_PIN(1, 4)
 #define BOARD_PIN_IR_REC        BSP_PIN(1, 6)
 #define BOARD_PIN_IR_EM         BSP_PIN(1, 7)

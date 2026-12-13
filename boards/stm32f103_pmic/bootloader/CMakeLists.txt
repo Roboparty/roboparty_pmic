@@ -8,7 +8,7 @@ set(CMAKE_SIZE arm-none-eabi-size)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 project(STM32F103_BOOT C ASM)
 
-option(PMIC_LEFT_LAYOUT "Build for the current STM32F103C8 hardware without SPI flash" ON)
+option(PMIC_STM32_LEFT "Build for the current STM32F103C8 hardware without SPI flash" ON)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -16,7 +16,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMSIS_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../thirdparty/STM32F1xx_CMSIS")
 set(OTA_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../common/ota")
 
-if(PMIC_LEFT_LAYOUT)
+if(PMIC_STM32_LEFT)
     set(BOOT_OTA_SOURCES boot_left.c)
     set(BOOT_MAIN_SOURCE)
 else()
@@ -44,8 +44,8 @@ target_include_directories(boot PRIVATE
 )
 
 target_compile_definitions(boot PRIVATE STM32F103xB)
-if(PMIC_LEFT_LAYOUT)
-    target_compile_definitions(boot PRIVATE PMIC_LEFT_LAYOUT)
+if(PMIC_STM32_LEFT)
+    target_compile_definitions(boot PRIVATE PMIC_STM32_LEFT)
 endif()
 target_compile_options(boot PRIVATE
     -mcpu=cortex-m3 -mthumb -Os -g0

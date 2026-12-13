@@ -1,12 +1,12 @@
 #include "stm32f103xb.h"
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 #include "ota.h"
 #include "ota_storage.h"
 #include "w25q128.h"
 #endif
 
 #define APP_START_ADDR      0x08001000U
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 #define APP_END_ADDR        0x0800FC00U
 #define FLASH_PAGE_SIZE     1024U
 #define BOOT_CHUNK_SIZE     1024U
@@ -19,7 +19,7 @@ void SystemInit(void)
     SCB->VTOR = 0x08000000U;
 }
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 static void flash_wait(void)
 {
     while ((FLASH->SR & FLASH_SR_BSY) != 0U)
@@ -105,7 +105,7 @@ static void jump_to_app(void)
 
 void boot_main(void)
 {
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
     jump_to_app();
 #else
     ota_header_t header;

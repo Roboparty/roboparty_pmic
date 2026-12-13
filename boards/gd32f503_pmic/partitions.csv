@@ -1,0 +1,7 @@
+# GD32F503 internal Flash map (512 KiB).
+# Validated by: python3 scripts/pmic_ota.py layout
+# name,area,offset,size,note
+boot,internal_flash,0x08000000,0x00008000,bootloader (32 KiB)
+app,internal_flash,0x08008000,0x00038000,application image (224 KiB)
+staging,internal_flash,0x08040000,0x00038000,OTA staging: header at +0x0, payload at +0x100 (224 KiB)
+config,internal_flash,0x08078000,0x00008000,calibration/config (32 KiB, 36 bytes used)

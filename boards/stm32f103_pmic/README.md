@@ -2,7 +2,7 @@
 
 The current hardware uses one STM32F103C8 and RT-Thread 5.3.0. The bootloader
 occupies flash from `0x08000000`; the application starts at `0x08001000`.
-The internal `PMIC_LEFT_LAYOUT` name comes from an earlier schematic comparison;
+The internal `PMIC_STM32_LEFT` name comes from an earlier schematic comparison;
 it selects this hardware by default. GD32F503 is a separate MCU target.
 
 ## Build
@@ -17,6 +17,19 @@ cmake -S boards/stm32f103_pmic -B boards/stm32f103_pmic/build/Current -G Ninja \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build boards/stm32f103_pmic/build/Current -j 4
 ```
+
+The reference right layout is built from the same tree with the layout option
+switched off; it adds the OLED, SPI flash, TWS BMS and OTA paths:
+
+```sh
+cmake -S boards/stm32f103_pmic -B boards/stm32f103_pmic/build/Right -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE=boards/stm32f103_pmic/cmake/gcc-arm-none-eabi.cmake \
+  -DCMAKE_BUILD_TYPE=Release -DPMIC_STM32_LEFT=OFF
+cmake --build boards/stm32f103_pmic/build/Right -j 4
+```
+
+The BMS driver is a cache variable on every board:
+`-DPMIC_BMS_DRIVER=scud|tws|gf485|null`.
 
 The outputs are `bootloader/build-current/boot.{bin,hex}` and
 `build/Current/ChargeBAT.{bin,hex}`. The CI release archive for future tags is
@@ -105,27 +118,9 @@ LED and PA5 the green charge LED, correcting the v0.1.7 software mapping.
 PA6 drives the battery green LED and PA7 the battery red LED. The
 `0.1.5-left` hardware results are recorded below.
 
-The host-command guard has a separate offline test. Its host build suppresses
-an existing signedness warning in the unrelated Flash-save function:
-
-```sh
-gcc -std=c11 -Wall -Wextra -Werror -Wno-error=sign-compare \
-  -DPMIC_LEFT_LAYOUT -ffunction-sections -fdata-sections \
-  -Iboards/stm32f103_pmic/tests/charge_guard -Icommon/app/inc \
-  -Icommon/bsp -Iboards/stm32f103_pmic \
-  boards/stm32f103_pmic/tests/charge_guard/test_charge_commands.c \
-  common/app/src/app_config.c -Wl,--gc-sections \
-  -o ../../test/tmp/pmic-charge-commands
-../../test/tmp/pmic-charge-commands
-gcc -std=c11 -Wall -Wextra -Werror -Icommon/app/inc \
-  boards/stm32f103_pmic/tests/charge_guard/test_auto_enable.c \
-  -o ../../test/tmp/pmic-auto-enable
-../../test/tmp/pmic-auto-enable
-```
-
-Use `python3 boards/stm32f103_pmic/tests/hil_charger.py --layout left --self-test`
-for the offline left-layout response contract. The real-port test passed on
-COM82 and through A100 `socket://127.0.0.1:22282` for the flashed
+The host-command guard was verified with an offline host test before the
+board test sources were removed. The real-port test passed on COM82 and
+through A100 `socket://127.0.0.1:22282` for the flashed
 `0.1.4-left` image on 2026-11-04. The `0.1.5-left` image passed the COM82
 read-only cases and the EN register check on 2026-11-05. The corrected
 `0.1.8-left` image was flashed and passed 6/6 through A100 on 2026-11-05.
@@ -158,7 +153,7 @@ images remain linked at `0x08001000` and must fit below `0x0800FC00`.
 With the new application running, use:
 
 ```sh
-python3 boards/stm32f103_pmic/tests/stm32_serial_ota.py \
+python3 scripts/pmic_ota.py stm32 \
   --port /dev/ttyUSB0 --bin boards/stm32f103_pmic/build/Current/ChargeBAT.bin \
   --uid 0669FF555553787287104058
 ```
@@ -373,15 +368,9 @@ serial bridge also returned a complete reply.
 
 ## Read-only functional and stability test (2026-11-03)
 
-From A100, run:
-
-```sh
-python3 boards/stm32f103_pmic/tests/pmic_soak.py --duration 180 --interval 2
-```
-
-Keep the Windows COM82-to-22282 bridge running. The test
-opens one TCP connection per request and alternates `SYS_INFO:1;` and
-`CHRG_INFO:1;`.
+The soak run was driven from A100 with the Windows COM82-to-22282 bridge
+running; it opens one TCP connection per request and alternates
+`SYS_INFO:1;` and `CHRG_INFO:1;`.
 
 The 180-second run returned 45/45 complete `SYS_INFO` replies and 45/45
 complete `CHRG_INFO` replies, with zero empty replies or socket errors.

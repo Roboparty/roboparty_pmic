@@ -10,20 +10,40 @@ static rt_uint8_t heap_buffer[16384] __attribute__((aligned(8)));
 void rt_hw_board_init(void)
 {
     SCB->VTOR = OTA_APP_ENTRY;
+
     rcu_periph_clock_enable(RCU_GPIOA);
     rcu_periph_clock_enable(RCU_GPIOB);
+    rcu_periph_clock_enable(RCU_GPIOC);
+    rcu_periph_clock_enable(RCU_GPIOD);
+    rcu_periph_clock_enable(RCU_GPIOE);
 
-    /* Keep the charge stage disabled through all peripheral setup. */
-    gpio_bit_reset(GPIOB, GPIO_PIN_3);
-    gpio_mode_set(GPIOB, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_3);
-    gpio_output_options_set(GPIOB, GPIO_OTYPE_PP, GPIO_OSPEED_LEVEL1, GPIO_PIN_3);
-    gpio_bit_reset(GPIOA, GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-    gpio_mode_set(GPIOA, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE,
-                  GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-    gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_LEVEL1,
-                            GPIO_PIN_4 | GPIO_PIN_5 | GPIO_PIN_6 | GPIO_PIN_7);
-    gpio_mode_set(GPIOA, GPIO_MODE_ANALOG, GPIO_PUPD_NONE,
-                  GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2);
+    /* Safe defaults: charging and switched rails off until SHP8808 is driven.
+     * /CE is active-low and has a 10k pull-up to 3V3 (SIG sheet "Standby_BAT",
+     * R29), so driving it HIGH keeps the charger disabled. */
+    gpio_bit_set(GPIOB, GPIO_PIN_5);                /* SHP8808 /CE = disable */
+    gpio_mode_set(GPIOB, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_5);
+    gpio_output_options_set(GPIOB, GPIO_OTYPE_PP, GPIO_OSPEED_LEVEL1, GPIO_PIN_5);
+
+    gpio_bit_reset(GPIOA, GPIO_PIN_8 | GPIO_PIN_11); /* BAT_SW, 24V_EN (PA11) */
+    gpio_mode_set(GPIOA, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_8 | GPIO_PIN_11);
+    gpio_output_options_set(GPIOA, GPIO_OTYPE_PP, GPIO_OSPEED_LEVEL1, GPIO_PIN_8 | GPIO_PIN_11);
+
+    gpio_bit_reset(GPIOB, GPIO_PIN_13 | GPIO_PIN_14); /* 12V_EN, FAN */
+    gpio_mode_set(GPIOB, GPIO_MODE_OUTPUT, GPIO_PUPD_NONE, GPIO_PIN_13 | GPIO_PIN_14);
+    gpio_output_options_set(GPIOB, GPIO_OTYPE_PP, GPIO_OSPEED_LEVEL1, GPIO_PIN_13 | GPIO_PIN_14);
+
+    /* ADC inputs: PB0 (48V), PB11 (NTC), PC0/1/2/4/5 rails. */
+    gpio_mode_set(GPIOB, GPIO_MODE_ANALOG, GPIO_PUPD_NONE, GPIO_PIN_0 | GPIO_PIN_11);
+    gpio_mode_set(GPIOC, GPIO_MODE_ANALOG, GPIO_PUPD_NONE,
+                  GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_4 | GPIO_PIN_5);
+
+    /* Presence/status inputs. */
+    gpio_mode_set(GPIOC, GPIO_MODE_INPUT, GPIO_PUPD_PULLUP,
+                  GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8 | GPIO_PIN_9); /* ID_CHG/ID_SBAT/DSG_DET/ID_MBAT */
+    gpio_mode_set(GPIOB, GPIO_MODE_INPUT, GPIO_PUPD_NONE, GPIO_PIN_4 | GPIO_PIN_15); /* STAT, 24V_PG */
+    gpio_mode_set(GPIOD, GPIO_MODE_INPUT, GPIO_PUPD_NONE, GPIO_PIN_15);             /* 12V_PG */
+    gpio_mode_set(GPIOA, GPIO_MODE_INPUT, GPIO_PUPD_NONE, GPIO_PIN_10);             /* BAT_ID (PA10) */
+    gpio_mode_set(GPIOA, GPIO_MODE_INPUT, GPIO_PUPD_NONE, GPIO_PIN_12);             /* GPIO4 (PA12) */
 
     rt_system_heap_init(heap_buffer, heap_buffer + sizeof(heap_buffer));
     rt_hw_serial_init();

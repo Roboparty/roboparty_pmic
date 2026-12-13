@@ -1,0 +1,23 @@
+menu "BMS"
+
+choice BMS_PROTOCOL
+    prompt "BMS protocol"
+    default BMS_PROTOCOL_SCUD485
+
+config BMS_PROTOCOL_SCUD485
+    bool "SCUD 0x61/0x31 over RS-485"
+
+config BMS_PROTOCOL_TWS485
+    bool "TWS Modbus RTU over RS-485"
+
+endchoice
+
+config BMS_BAUD_RATE
+    int "BMS UART baud rate"
+    default 115200
+
+config BMS_POLL_INTERVAL_MS
+    int "BMS poll interval (ms)"
+    default 1000
+
+endmenu

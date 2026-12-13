@@ -33,22 +33,18 @@ set(RTT_DRIVER_SOURCES
     ${RTT_ROOT}/components/drivers/ipc/completion_comm.c
     ${RTT_ROOT}/components/drivers/ipc/ringbuffer.c
 )
+set(PMIC_BMS_DRIVER "scud" CACHE STRING "BMS driver: scud|tws|gf485|null")
+set(PMIC_APP_BMS ON)
+set(PMIC_APP_UI OFF)
+add_subdirectory(${REPO_ROOT}/common/bms ${CMAKE_CURRENT_BINARY_DIR}/pmic_bms)
+add_subdirectory(app ${CMAKE_CURRENT_BINARY_DIR}/app)
+add_subdirectory(bsp ${CMAKE_CURRENT_BINARY_DIR}/bsp)
+add_subdirectory(drivers ${CMAKE_CURRENT_BINARY_DIR}/drivers)
+add_subdirectory(${REPO_ROOT}/common/ota ${CMAKE_CURRENT_BINARY_DIR}/pmic_ota)
+
 add_executable(${PROJECT_NAME}
     bootloader/startup_gd32f50x.S
     board.c src/main.c
-    drivers/gpio.c drivers/serial.c drivers/adc.c drivers/pwm.c drivers/flash.c
-    drivers/ota_storage_flash.c
-    ${REPO_ROOT}/boards/stm32f103_pmic/drivers/syscalls.c
-    ${REPO_ROOT}/boards/stm32f103_pmic/drivers/sysmem.c
-    ${REPO_ROOT}/common/drivers/src/i2c_soft.c
-    ${REPO_ROOT}/common/drivers/src/ch224.c
-    ${REPO_ROOT}/common/drivers/src/tmp100.c
-    ${REPO_ROOT}/common/ota/src/ota.c
-    ${REPO_ROOT}/common/app/src/app_main.c
-    ${REPO_ROOT}/common/app/src/app_state.c
-    ${REPO_ROOT}/common/app/src/app_config.c
-    ${REPO_ROOT}/common/app/src/app_charge.c
-    ${REPO_ROOT}/common/app/src/app_host.c
     ${SDK}/CMSIS/GD/GD32F50x/Source/system_gd32f50x.c
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_gpio.c
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_rcu.c
@@ -56,6 +52,7 @@ add_executable(${PROJECT_NAME}
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_adc.c
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_timer.c
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_fmc.c
+    ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_dma.c
     ${SDK}/GD32F50x_standard_peripheral/Source/gd32f50x_misc.c
     ${RTT_KERNEL_SOURCES} ${RTT_DRIVER_SOURCES}
     ${RTT_ROOT}/libcpu/arm/cortex-m33/cpuport.c
@@ -65,8 +62,8 @@ add_executable(${PROJECT_NAME}
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/inc
     ${CMAKE_CURRENT_SOURCE_DIR}/drivers
-    ${REPO_ROOT}/common/app/inc ${REPO_ROOT}/common/drivers/inc
-    ${REPO_ROOT}/common/bsp
+    app/inc
+    bsp
     ${REPO_ROOT}/common/ota/inc
     ${SDK}/../Template ${SDK}/CMSIS ${SDK}/CMSIS/GD/GD32F50x/Include
     ${SDK}/GD32F50x_standard_peripheral/Include
@@ -74,7 +71,9 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${RTT_ROOT}/libcpu/arm/cortex-m33
 )
 target_compile_definitions(${PROJECT_NAME} PRIVATE
-    GD32F50X GD32F503 GD32F50X_HD PMIC_LEFT_LAYOUT
+    GD32F50X GD32F503 GD32F50X_HD PMIC_GD32_LAYOUT
+    PMIC_BOARD_HAS_BMS PMIC_BOARD_HAS_LED_STRIP PMIC_BOARD_HAS_OTA
+    PMIC_BOARD_CHARGING_DISABLED PMIC_BOARD_CHARGE_EN_ACTIVE_LOW
     __RTTHREAD__ __RT_KERNEL_SOURCE__ boot_main=rtthread_startup
 )
 if(PMIC_GD32_HARDWARE_VERIFIED)
@@ -91,7 +90,7 @@ target_link_options(${PROJECT_NAME} PRIVATE
     -Wl,-Map=ChargeBAT_GD32.map -Wl,-u,_printf_float
     -Wl,--print-memory-usage
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE m)
+target_link_libraries(${PROJECT_NAME} PRIVATE m pmic_bms pmic_app pmic_bsp pmic_drivers pmic_ota)
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_OBJCOPY} -O ihex $<TARGET_FILE:${PROJECT_NAME}> ChargeBAT_GD32.hex
     COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${PROJECT_NAME}> ChargeBAT_GD32.bin

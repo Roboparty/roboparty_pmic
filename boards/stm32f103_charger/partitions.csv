@@ -1,0 +1,8 @@
+# STM32F103C8 internal Flash (64 KiB) plus W25Q128 (16 MiB) OTA staging.
+# Validated by: python3 scripts/pmic_ota.py layout
+# name,area,offset,size,note
+boot,internal_flash,0x08000000,0x00001000,bootloader (4 KiB)
+app,internal_flash,0x08001000,0x0000ec00,application image (59 KiB, below 0x0800FC00)
+config,internal_flash,0x0800fc00,0x00000400,calibration/config (1 KiB page)
+ota_meta,w25q128,0x00000000,0x00000100,ota_header_t (32 bytes used)
+ota_payload,w25q128,0x00000100,0x00ffff00,firmware staging (max 59 KiB image)

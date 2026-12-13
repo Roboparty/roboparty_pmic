@@ -27,7 +27,7 @@ static void board_gpio_init(void)
     AFIO->MAPR = (AFIO->MAPR & ~AFIO_MAPR_SWJ_CFG) | AFIO_MAPR_SWJ_CFG_1;
 
     /* PA0/1/2: charge current, battery voltage, input voltage. */
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
     /* PA4/5: status LEDs; PA6/7: battery LEDs. */
     gpio_mode(0, 4, 0x0U, 0x2U);
     gpio_mode(0, 5, 0x0U, 0x2U);
@@ -44,7 +44,7 @@ static void board_gpio_init(void)
 
     /* PA3 TIM2_CH4 current control, PA8 TIM1_CH1 fan. */
     gpio_mode(0, 3, 0x2U, 0x3U);
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     gpio_mode(0, 6, 0x2U, 0x3U);
     gpio_mode(0, 7, 0x2U, 0x3U);
 #endif
@@ -54,7 +54,7 @@ static void board_gpio_init(void)
     gpio_mode(0, 9, 0x2U, 0x3U);
     gpio_mode(0, 10, 0x1U, 0x0U);
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     /* PB0 TIM3_CH3, PB1/PB2 OLED I2C. */
     gpio_mode(1, 0, 0x2U, 0x3U);
     gpio_mode(1, 1, 0x1U, 0x2U);
@@ -63,7 +63,7 @@ static void board_gpio_init(void)
     /* PB3 charge enable; PB4 is only connected on the right board. */
     gpio_mode(1, 3, 0x0U, 0x2U);
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     gpio_mode(1, 4, 0x1U, 0x0U);
     /* PB6/7 infrared pair. */
     gpio_mode(1, 6, 0x1U, 0x0U);
@@ -74,7 +74,7 @@ static void board_gpio_init(void)
     gpio_mode(1, 8, 0x1U, 0x2U);
     gpio_mode(1, 9, 0x1U, 0x2U);
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     /* PB10 USART3_TX, PB11 USART3_RX. */
     gpio_mode(1, 10, 0x2U, 0x3U);
     gpio_mode(1, 11, 0x1U, 0x0U);
@@ -84,7 +84,7 @@ static void board_gpio_init(void)
     GPIOB->BSRR = GPIO_BSRR_BS12;
 #endif
 
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
     GPIOA->BRR = GPIO_BRR_BR4 | GPIO_BRR_BR5 | GPIO_BRR_BR6 | GPIO_BRR_BR7;
 #else
     GPIOA->BRR = GPIO_BRR_BR4;
@@ -121,7 +121,7 @@ void SystemClock_Config(void)
 
     RCC->APB1ENR |= RCC_APB1ENR_TIM2EN | RCC_APB1ENR_TIM3EN |
                     RCC_APB1ENR_PWREN;
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     RCC->APB1ENR |= RCC_APB1ENR_USART3EN;
 #endif
     RCC->APB2ENR |= RCC_APB2ENR_ADC1EN | RCC_APB2ENR_TIM1EN |

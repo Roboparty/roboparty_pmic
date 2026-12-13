@@ -1,0 +1,66 @@
+module_pad,mcu_signal,schematic_net,connection,status
+1,RESET,RST,R2 pullup and C1,reset
+2,SWDIO,SWDIO1,U9.3,debug
+3,SWDCLK,SWCLK1,U9.4,debug
+4,P1.10,,,unconnected_on_sheet
+5,P0.31,P0_31,SW2 R58 C86,button_input
+6,P1.12,,,unconnected_on_sheet
+7,P1.14,P1_14,U52.5 EN/UVLO,output_low
+8,P0.04/AIN0,GND,ground,never_drive
+9,USB_D+,USB2_DP,L11.3,usb
+10,VBUS,5V_3,5V rail,power_review_required
+11,P0.28/AIN7,,,unconnected_on_sheet
+12,GND,GND,ground,power
+13,P0.29,P0.29,U15.1 R9,input_function_unverified
+14,P0.30,P0.30,U19.1 R10,input_function_unverified
+15,P1.11,,,unconnected_on_sheet
+16,P1.13,,,unconnected_on_sheet
+17,P1.15,P1_15,R63 to Q2,input_polarity_unverified
+18,USB_D-,USB2_DN,L11.2,usb
+19,GND,GND,ground,power
+20,GND,GND,ground,power
+21,VDD_HV,5V_3,5V rail,power_review_required
+22,GND,GND,ground,power
+23,VDD_nRF,3V3_2,U20 via L2/L3,power_review_required
+24,GND,GND,ground,power
+25,P0.00/XL1,,,unconnected_on_sheet
+26,P0.01/XL2,,,unconnected_on_sheet
+27,P0.02/NFC1,,,unconnected_on_sheet
+28,P0.03/NFC2,,,unconnected_on_sheet
+29,P1.01,,,unconnected_on_sheet
+30,P1.00,,,unconnected_on_sheet
+31,P0.05/AIN1,ADC1,R48 C48,adc_disabled
+32,P0.06/AIN2,ADC2,R42 C59,adc_disabled
+33,P0.07/AIN3,,,unconnected_on_sheet
+34,P1.03,SCL,U41.1 U42.1 CN6.3 R60,i2c_gpio_from_ebyte_pin_table
+35,P1.02,SDA,U41.6 U42.3 CN6.4 R62,i2c_gpio_from_ebyte_pin_table
+36,P0.08,,,unconnected_on_sheet
+37,P0.09,RGB,LED7.4 DIN,input_led_disabled
+38,P0.10,,,unconnected_on_sheet
+39,P0.11,,,unconnected_on_sheet
+40,P0.13,,,unconnected_on_sheet
+41,P0.19,BMS_RX,U35.1 RO,uart_disabled_5v_risk
+42,P1.04,,,unconnected_on_sheet
+43,P1.08,,,unconnected_on_sheet
+44,P0.20,BMS_TX,U35.4 DI,uart_disabled
+45,P0.26/AIN5,,,unconnected_on_sheet
+46,GND,GND,ground,power
+47,GND,GND,ground,power
+48,P0.12,,,unconnected_on_sheet
+49,P0.16,,,unconnected_on_sheet
+50,P0.21,,,unconnected_on_sheet
+51,P1.06,,,unconnected_on_sheet
+52,P0.14,,,unconnected_on_sheet
+53,P0.24,,,unconnected_on_sheet
+54,P0.22,,,unconnected_on_sheet
+55,GND,GND,ground,power
+56,GND,GND,ground,power
+57,P0.23,,,unconnected_on_sheet
+58,P1.05,,,unconnected_on_sheet
+59,P0.25/AIN4,,,unconnected_on_sheet
+60,P0.27/AIN6,ADC_C,U37.1 OUT C47,adc_disabled
+61,P0.17,,,unconnected_on_sheet
+62,P0.15,,,unconnected_on_sheet
+63,P0.18,,,unconnected_on_sheet
+64,P1.09,,,unconnected_on_sheet
+65,P1.07,,,unconnected_on_sheet

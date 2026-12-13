@@ -11,7 +11,7 @@ struct bsp_uart
     uint32_t pclk;
 };
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 static struct bsp_uart uart1_dev;
 #endif
 static struct bsp_uart uart3_dev;
@@ -114,7 +114,7 @@ static void uart_irq_handler(struct bsp_uart *uart)
 void USART1_IRQHandler(void)
 {
     rt_interrupt_enter();
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
     uart_irq_handler(&uart3_dev);
 #else
     uart_irq_handler(&uart1_dev);
@@ -122,7 +122,7 @@ void USART1_IRQHandler(void)
     rt_interrupt_leave();
 }
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
 void USART3_IRQHandler(void)
 {
     rt_interrupt_enter();
@@ -148,7 +148,7 @@ static void uart_init_device(struct bsp_uart *uart, USART_TypeDef *instance,
 
 void rt_hw_serial_init(void)
 {
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
     /* Host protocol and console are routed to USART1 (PA9/PA10). */
     uart_init_device(&uart3_dev, USART1, USART1_IRQn, 72000000U, "uart3");
     NVIC_SetPriority(USART1_IRQn, 1);

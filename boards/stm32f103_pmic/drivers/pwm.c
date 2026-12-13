@@ -19,7 +19,7 @@ void bsp_pwm_init(void)
     TIM2->CCER = 1U << 12;
     TIM2->CR1 = 1U;
 
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
     /* TIM3_CH1/2/3 (PA6/PA7/PB0): RGB LED */
     TIM3->PSC = 0U;
     TIM3->ARR = 500U;
@@ -41,21 +41,21 @@ void bsp_pwm_set(int channel, uint16_t value)
         TIM2->CCR4 = value;
         break;
     case BSP_PWM_LED_R:
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
         bsp_pin_write(BOARD_PIN_LED_R, value != 0U);
 #else
         TIM3->CCR2 = value;
 #endif
         break;
     case BSP_PWM_LED_G:
-#ifdef PMIC_LEFT_LAYOUT
+#ifdef PMIC_STM32_LEFT
         bsp_pin_write(BOARD_PIN_LED_G, value != 0U);
 #else
         TIM3->CCR3 = value;
 #endif
         break;
     case BSP_PWM_LED_B:
-#ifndef PMIC_LEFT_LAYOUT
+#ifndef PMIC_STM32_LEFT
         TIM3->CCR1 = value;
 #else
         (void)value;

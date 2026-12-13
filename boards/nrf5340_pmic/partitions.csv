@@ -1,0 +1,8 @@
+# nRF5340 application core Flash (1 MiB) as laid out by Zephyr's partition
+# manager (no MCUboot in this bring-up), plus the 24LC16B config EEPROM.
+# Validated by: python3 scripts/pmic_ota.py layout
+# No bootloader: the Zephyr application is entered directly at 0x0 by the
+# nRF5340 boot ROM. MCUboot/sysbuild is not part of this read-only bring-up.
+# name,area,offset,size,note
+app,nrf_flash,0x00000000,0x00100000,Zephyr default partition table (no bootloader)
+config,eeprom_24lc16b,0x00000000,0x00000800,calibration/config (read-only for now)
