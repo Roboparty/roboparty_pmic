@@ -25,11 +25,11 @@
 
 #ifndef PMIC_FW_VERSION
 #ifdef GD32F503
-#define PMIC_FW_VERSION "0.1.1-gd32"
+#define PMIC_FW_VERSION "0.1.2-gd32"
 #elif defined(PMIC_BOARD_LEGACY_LEFT)
-#define PMIC_FW_VERSION "0.1.10"
+#define PMIC_FW_VERSION "0.1.11"
 #elif defined(STM32F103xB)
-#define PMIC_FW_VERSION "0.1.2-right"
+#define PMIC_FW_VERSION "0.1.3-right"
 #else
 #define PMIC_FW_VERSION "unknown"
 #endif

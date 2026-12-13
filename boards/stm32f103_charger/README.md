@@ -55,7 +55,7 @@ cmake --build boards/stm32f103_charger/build/Release -j 4
 
 Outputs: `bootloader/build/boot.{bin,hex}` and
 `build/Release/ChargeBAT_charger.{bin,hex}`. The application reports
-`FW_VER:1.3.0-charger`.
+`FW_VER:1.3.1-charger`.
 
 ## Flash layout
 

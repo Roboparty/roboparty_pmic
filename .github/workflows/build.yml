@@ -120,7 +120,7 @@ jobs:
           cmake -S boards/stm32f103_pmic -B "$B/app-stm32f103c8" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$TC_STM32" -DCMAKE_BUILD_TYPE=Release -DPMIC_STM32_LEFT=ON
           cmake --build "$B/app-stm32f103c8" -j"$(nproc)"
-          strings "$B/app-stm32f103c8/ChargeBAT.bin" | grep -Fxq '0.1.10'
+          strings "$B/app-stm32f103c8/ChargeBAT.bin" | grep -Fxq '0.1.11'
           strings "$B/app-stm32f103c8/ChargeBAT.bin" | grep -Fq 'CHG_FAULT:%u;'
 
       - name: Build STM32F103 right-layout application
@@ -129,7 +129,7 @@ jobs:
           cmake -S boards/stm32f103_pmic -B "$B/app-stm32f103c8-right" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$TC_STM32" -DCMAKE_BUILD_TYPE=Release -DPMIC_STM32_LEFT=OFF
           cmake --build "$B/app-stm32f103c8-right" -j"$(nproc)"
-          strings "$B/app-stm32f103c8-right/ChargeBAT.bin" | grep -Fxq '0.1.2-right'
+          strings "$B/app-stm32f103c8-right/ChargeBAT.bin" | grep -Fxq '0.1.3-right'
 
       - name: Build STM32F103 charger bootloader
         run: |
@@ -144,7 +144,7 @@ jobs:
           cmake -S boards/stm32f103_charger -B "$B/app-stm32f103c8-charger" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$TC_CHARGER" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$B/app-stm32f103c8-charger" -j"$(nproc)"
-          strings "$B/app-stm32f103c8-charger/ChargeBAT_charger.bin" | grep -Fxq '1.3.0-charger'
+          strings "$B/app-stm32f103c8-charger/ChargeBAT_charger.bin" | grep -Fxq '1.3.1-charger'
 
       - name: Build GD32F503 bootloader
         run: |
@@ -159,9 +159,9 @@ jobs:
           cmake -S boards/gd32f503_pmic -B "$B/app-gd32f503" -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$TC_GD32" -DCMAKE_BUILD_TYPE=Release
           cmake --build "$B/app-gd32f503" -j"$(nproc)"
-          strings "$B/app-gd32f503/ChargeBAT_GD32.bin" | grep -Fxq '0.1.1-gd32'
+          strings "$B/app-gd32f503/ChargeBAT_GD32.bin" | grep -Fxq '0.1.2-gd32'
           strings "$B/app-gd32f503/ChargeBAT_GD32.bin" | grep -Fq 'CHG_FAULT:%u;'
-          ! strings "$B/app-gd32f503/ChargeBAT_GD32.bin" | grep -Fxq '0.1.10'
+          ! strings "$B/app-gd32f503/ChargeBAT_GD32.bin" | grep -Fxq '0.1.11'
 
       - name: Package firmware
         run: |
@@ -272,11 +272,17 @@ jobs:
         if: steps.zephyr-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          rm -rf "$ZEPHYR_WS"
-          west init -m https://github.com/zephyrproject-rtos/zephyr \
-            --mr "$ZEPHYR_REV" "$ZEPHYR_WS"
-          cd "$ZEPHYR_WS"
-          west update --narrow -o=--depth=1
+          for attempt in 1 2 3; do
+            rm -rf "$ZEPHYR_WS"
+            if west init -m https://github.com/zephyrproject-rtos/zephyr \
+                 --mr "$ZEPHYR_REV" "$ZEPHYR_WS" && \
+               (cd "$ZEPHYR_WS" && west update --narrow -o=--depth=1); then
+              exit 0
+            fi
+            echo "Zephyr workspace init attempt ${attempt} failed"
+            sleep 20
+          done
+          exit 1
 
       - name: Save Zephyr workspace
         if: steps.zephyr-cache.outputs.cache-hit != 'true' && success()

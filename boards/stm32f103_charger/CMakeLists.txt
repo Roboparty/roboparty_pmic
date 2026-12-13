@@ -98,7 +98,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     STM32F103xB
     __RTTHREAD__
     __RT_KERNEL_SOURCE__
-    "PMIC_FW_VERSION=\"1.3.0-charger\""
+    "PMIC_FW_VERSION=\"1.3.1-charger\""
     PMIC_BOARD_HAS_UI
     PMIC_BOARD_HAS_OLED
     PMIC_BOARD_HAS_SPI_FLASH
