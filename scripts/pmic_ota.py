@@ -300,12 +300,24 @@ def check_nrf_partitions(rows, errors):
     expect_partition(by_name, "config", 0, 0x800, "nrf5340_pmic", errors)
 
 
+def esp32_flash_size(board):
+    """Read sdkconfig when present, else the committed sdkconfig.defaults."""
+    for name in ("sdkconfig", "sdkconfig.defaults"):
+        path = board / name
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
+            match = re.match(r'\s*CONFIG_ESPTOOLPY_FLASHSIZE="(\w+)"', line)
+            if match:
+                return parse_number(match.group(1))
+            match = re.match(r"\s*CONFIG_ESPTOOLPY_FLASHSIZE_(\d+MB)=y", line)
+            if match:
+                return parse_number(match.group(1))
+    return 0
+
+
 def check_esp32_partitions(board, rows, errors):
-    flash = 0
-    for line in (board / "sdkconfig").read_text().splitlines():
-        match = re.match(r'\s*CONFIG_ESPTOOLPY_FLASHSIZE="(\w+)"', line)
-        if match:
-            flash = parse_number(match.group(1))
+    flash = esp32_flash_size(board)
     if flash == 0:
         errors.append("esp32s3_pmic: CONFIG_ESPTOOLPY_FLASHSIZE is not set")
     names = {row["name"] for row in rows}

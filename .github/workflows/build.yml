@@ -274,8 +274,13 @@ jobs:
           set -euo pipefail
           for attempt in 1 2 3; do
             rm -rf "$ZEPHYR_WS"
-            if west init -m https://github.com/zephyrproject-rtos/zephyr \
-                 --mr "$ZEPHYR_REV" "$ZEPHYR_WS" && \
+            mkdir -p "$ZEPHYR_WS"
+            git init -q "$ZEPHYR_WS/zephyr"
+            git -C "$ZEPHYR_WS/zephyr" remote add origin \
+              https://github.com/zephyrproject-rtos/zephyr
+            if git -C "$ZEPHYR_WS/zephyr" fetch -q --depth 1 origin "$ZEPHYR_REV" && \
+               git -C "$ZEPHYR_WS/zephyr" checkout -q FETCH_HEAD && \
+               (cd "$ZEPHYR_WS" && west init -l zephyr) && \
                (cd "$ZEPHYR_WS" && west update --narrow -o=--depth=1); then
               exit 0
             fi
